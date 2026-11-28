@@ -1,0 +1,11 @@
+# Binário
+dice-roller
+dice-roller.exe
+
+# Arquivos de ambiente
+.env
+*.env
+
+# Kubeconfig local
+kubeconfig
+*.kubeconfig
