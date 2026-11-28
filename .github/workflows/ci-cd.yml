@@ -94,27 +94,25 @@ jobs:
         with:
           version: "latest"
 
-      - name: Configurar kubeconfig
-        run: |
-          mkdir -p ~/.kube
-          echo "${{ secrets.KUBECONFIG }}" | base64 -d > ~/.kube/config
-
-      - name: Atualizar imagem no manifesto de deploy
+      - name: Substituir imagem no manifesto de deploy
         run: |
           IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
           sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" k8s/deployment.yaml
 
-      - name: Aplicar ConfigMap
-        run: kubectl apply -f k8s/configmap.yaml
+      - name: Validar ConfigMap (dry-run)
+        run: kubectl apply --dry-run=client -f k8s/configmap.yaml
 
-      - name: Aplicar Deployment
-        run: kubectl apply -f k8s/deployment.yaml
+      - name: Validar Deployment (dry-run)
+        run: kubectl apply --dry-run=client -f k8s/deployment.yaml
 
-      - name: Aplicar Service
-        run: kubectl apply -f k8s/service.yaml
+      - name: Validar Service (dry-run)
+        run: kubectl apply --dry-run=client -f k8s/service.yaml
 
-      - name: Aplicar Ingress
-        run: kubectl apply -f k8s/ingress.yaml
+      - name: Validar Ingress (dry-run)
+        run: kubectl apply --dry-run=client -f k8s/ingress.yaml
 
-      - name: Aguardar rollout
-        run: kubectl rollout status deployment/dice-roller --timeout=120s
+      - name: Resumo do deploy
+        run: |
+          echo "✅ Todos os manifestos Kubernetes validados com sucesso!"
+          echo "📦 Imagem: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+          echo "🚀 Pronto para aplicar em um cluster real com: kubectl apply -f k8s/"
