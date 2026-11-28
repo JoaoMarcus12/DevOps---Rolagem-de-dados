@@ -98,30 +98,22 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v4
 
-      - name: Configurar kubectl
-        uses: azure/setup-kubectl@v3
-        with:
-          version: "latest"
-
       - name: Substituir imagem no manifesto de deploy
         run: |
           IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
           sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" k8s/deployment.yaml
 
-      - name: Validar ConfigMap (dry-run)
-        run: kubectl apply --dry-run=client --validate=false -f k8s/configmap.yaml
+      - name: Instalar kubeconform
+        run: |
+          curl -sSLo kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz
+          tar xf kubeconform.tar.gz
+          sudo mv kubeconform /usr/local/bin/
 
-      - name: Validar Deployment (dry-run)
-        run: kubectl apply --dry-run=client --validate=false -f k8s/deployment.yaml
-
-      - name: Validar Service (dry-run)
-        run: kubectl apply --dry-run=client --validate=false -f k8s/service.yaml
-
-      - name: Validar Ingress (dry-run)
-        run: kubectl apply --dry-run=client --validate=false -f k8s/ingress.yaml
+      - name: Validar manifestos Kubernetes
+        run: kubeconform -strict -summary k8s/
 
       - name: Resumo do deploy
         run: |
-          echo "✅ Todos os manifestos Kubernetes validados com sucesso!"
-          echo "📦 Imagem: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
-          echo "🚀 Pronto para aplicar em um cluster real com: kubectl apply -f k8s/"
+          echo "Todos os manifestos Kubernetes validados com sucesso!"
+          echo "Imagem: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+          echo "Pronto para aplicar em um cluster real com: kubectl apply -f k8s/"
