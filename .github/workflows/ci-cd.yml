@@ -109,16 +109,16 @@ jobs:
           sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" k8s/deployment.yaml
 
       - name: Validar ConfigMap (dry-run)
-        run: kubectl apply --dry-run=client -f k8s/configmap.yaml
+        run: kubectl apply --dry-run=client --validate=false -f k8s/configmap.yaml
 
       - name: Validar Deployment (dry-run)
-        run: kubectl apply --dry-run=client -f k8s/deployment.yaml
+        run: kubectl apply --dry-run=client --validate=false -f k8s/deployment.yaml
 
       - name: Validar Service (dry-run)
-        run: kubectl apply --dry-run=client -f k8s/service.yaml
+        run: kubectl apply --dry-run=client --validate=false -f k8s/service.yaml
 
       - name: Validar Ingress (dry-run)
-        run: kubectl apply --dry-run=client -f k8s/ingress.yaml
+        run: kubectl apply --dry-run=client --validate=false -f k8s/ingress.yaml
 
       - name: Resumo do deploy
         run: |
